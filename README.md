@@ -1,37 +1,55 @@
 # ML-Term-Project
-optimization methods for training ml models
 
-Use the project's virtual environment so the scripts and installed packages use
-the same Python interpreter. From this folder in PowerShell:
+CSI 436/536 - Machine Learning, Fall 2026
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe train.py
+## Overview
+
+This project compares Gradient Descent, Stochastic Gradient Descent,
+Momentum, and Adam using a linear regression model to predict
+Formula 1 lap times.
+
+We evaluate learning rates, convergence speed, prediction accuracy,
+weight initialization, and computational efficiency.
+
+## Dataset
+
+Data was collected from the 2024 Bahrain Grand Prix using the OpenF1 API.
+
+Both the original and cleaned datasets are included:
+
+- `bahrain_2024_laps.csv` - Original lap data
+- `bahrain_2024_clean.csv` - Cleaned dataset used for training
+
+No additional data collection or API access is required.
+
+## Running the Project
+
+Install the required Python packages:
+
+```bash
+python -m pip install -r requirements.txt
 ```
 
-If `.venv` does not exist, create it with an installed Python interpreter first:
+Run the experiments:
 
-```powershell
-py -3.14 -m venv .venv
+```bash
+python main.py
 ```
 
-If Windows' `py` or `python` aliases fail, use the full path to the installed
-Python executable to create the environment. Once `.venv` exists, the commands
-above do not depend on those aliases or PowerShell activation permissions.
+Close each graph window to continue execution.
 
-In IntelliJ with the Python plugin enabled, use
-`.venv\Scripts\python.exe` as the project interpreter. The **Train** run
-configuration runs `train.py` with that interpreter and the project working
-directory. **Main** runs the FastF1 example, and **Download OpenF1 Data** regenerates
-the training CSV files. Fully exit and restart IntelliJ after changing its SDK
-registration externally, so the application reloads its interpreter registry.
+## Project Files
 
-`train.py` reads `bahrain_2024_clean.csv` from this folder. To download and
-regenerate the CSV files, run:
+- `main.py` - Data preprocessing, learning-rate testing, model
+  evaluation, initialization testing, and graph generation.
+- `train.py` - Linear regression model, loss function, gradients,
+  and optimizer implementations.
+- `requirements.txt` - Required Python packages.
+- `.png` files - Experimental results and figures used in the report.
 
-```powershell
-.\.venv\Scripts\python.exe openf1_test.py
-```
+## Reproducibility
 
-The downloader needs internet access. `main.py` is a separate FastF1 data-loading
-example; training uses the cleaned CSV and can run offline.
+A fixed random seed of 42 is used for data splitting,
+SGD shuffling, and random weight initialization.
+
+Execution times may vary depending on hardware.
