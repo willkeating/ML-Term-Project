@@ -14,7 +14,7 @@ class Model:
         return X @ self.weights + self.bias
 
 
-""""
+"""
     calc the MSE 
     = (1/n) * sum((y_predicted - y_realized)^2)
 """
@@ -151,12 +151,10 @@ def adam(model, X, y_realized, learning_rate, epochs, beta1 = 0.9, beta2 =0.999,
         v_bias = beta2 * v_bias +  (1-beta2) * gradient_bias**2
 
         t = epoch + 1 #correct bias from starting at zero
-
         m_weights_hat = m_weights / (1-beta1**t)
         m_bias_hat = m_bias / (1 - beta1**t)
         v_weights_hat = v_weights / (1-beta2**t)
         v_bias_hat = v_bias / (1-beta2**t)
-
         model.weights -= learning_rate * m_weights_hat / (np.sqrt(v_weights_hat) + epsilon)
         model.bias -= learning_rate * m_bias_hat / (np.sqrt(v_bias_hat) + epsilon)
 

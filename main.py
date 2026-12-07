@@ -1,6 +1,5 @@
 
 from pathlib import Path
-import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
@@ -28,7 +27,6 @@ Target var:
 data_path = Path(__file__).resolve().parent/"bahrain_2024_clean.csv"
 data = pd.read_csv(data_path)#panda dataframe/table
 
-# Add nonlinear tire degradation features
 #data["tyre_age_squared"] = data["tyre_age"] ** 2
 
 #data["soft_tyre_age"] = (
@@ -365,74 +363,60 @@ print("Stochastic Gradient Descent training time:", sgd_times[-1], "seconds")
 print("Momentum training time:", momentum_times[-1], "seconds")
 print("Adam training time:", adam_times[-1], "seconds")
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# Find when each optimizer first reaches 0.65 seconds training RMSE.
-for name, losses, times in [
-    ("GD", gd_losses, gd_times),
-    ("SGD", sgd_losses, sgd_times)
-]:
-    reached = np.where(np.sqrt(losses) <= 0.675)[0]
-
-    if len(reached) > 0:
-        i = reached[0]
-        print(f"{name}: {i + 1} epochs, {times[i]:.4f} seconds")
-    else:
-        print(f"{name}: Did not reach 0.65 RMSE")
-
-
-# Compare validation convergence across all four optimizers
 plt.figure(figsize=(8, 5))
-
 epochs = range(1, len(gd_val_losses) + 1)
-
+# Compare validation convergence across all four optimizers
 plt.plot(epochs, np.sqrt(gd_val_losses), label="GD")
 plt.plot(epochs, np.sqrt(sgd_val_losses), label="SGD")
 plt.plot(epochs, np.sqrt(momentum_val_losses), label="Momentum")
 plt.plot(epochs, np.sqrt(adam_val_losses), label="Adam")
-
 plt.xlabel("Epoch")
 plt.ylabel("Validation RMSE (seconds)")
 plt.title("Optimizer Comparison: Validation Convergence")
-
 plt.legend()
 plt.tight_layout()
 plt.savefig("optimizer_comparison.png", dpi=300)
 plt.show()
 
+# Compare training RMSE across all four optimizers
+plt.figure(figsize=(8, 5))
+plt.plot(epochs, np.sqrt(gd_losses), label="GD")
+plt.plot(epochs, np.sqrt(sgd_losses), label="SGD")
+plt.plot(epochs, np.sqrt(momentum_losses), label="Momentum")
+plt.plot(epochs, np.sqrt(adam_losses), label="Adam")
+plt.xlabel("Epoch")
+plt.ylabel("Training RMSE (seconds)")
+plt.title("Optimizer Comparison: Training Convergence")
+plt.legend()
+plt.tight_layout()
+plt.savefig("training_comparison.png", dpi=300)
+plt.show()
 
-
-
-
-
-
-
-
-
-
+ #rand and zero initialization test + graphing
+fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+for ax, (name, optimizer, lr) in zip(axes.flat, [
+    ("GD", gd, gd_rate),
+    ("SGD", sgd, sgd_rate),
+    ("Momentum", momentum, momentum_rate),
+    ("Adam", adam, adam_rate)
+]):
+    for initialization in ["zero", "random"]:
+        test_model = Model(n_features=X_train.shape[1])
+        test_model.bias = np.mean(y_train)
+        if initialization == "random":
+            rng = np.random.default_rng(42)
+            test_model.weights = rng.normal(0, 0.1, size=X_train.shape[1])
+        initial_val_rmse = np.sqrt(mse(y_val, test_model.predict(X_val)))
+        losses, times, val_losses = optimizer(test_model, X_train, y_train, learning_rate=lr, epochs=200, X_val=X_val, y_val=y_val)
+        val_rmse = np.concatenate(([initial_val_rmse], np.sqrt(val_losses)))
+        ax.plot(range(len(val_rmse)), val_rmse, linestyle="-" if initialization == "zero" else "--", label=initialization.capitalize())
+    ax.set_title(name)
+    ax.set_xlabel("Epoch")
+    ax.set_ylabel("Validation RMSE (seconds)")
+    ax.legend()
+fig.suptitle("Initialization Sensitivity: Zero vs Random Weights")
+plt.tight_layout()
+plt.savefig("initialization_convergence.png", dpi=300)
+plt.show()
 
 
